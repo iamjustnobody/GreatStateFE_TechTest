@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import FilterSection from "../sharedUI/FilterSection";
 import FilterOption from "../sharedUI/FilterOption";
 import { Star } from "lucide-react";
+import { renderSelectOptions } from "../renderers/renderSelectOptions";
+import { useFilterSortContext } from "../context/FilterSortContext";
 
 const genres = [
   "Fiction",
@@ -23,7 +25,9 @@ export default function FiltersPanel() {
   const [selectedFormats, setSelectedFormats] = useState<string[]>([]);
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
 
-  const toggleMulti = (value: string, setter: any, current: string[]) => {
+  const { state, dispatch } = useFilterSortContext();
+
+  const toggleMultiSetter = (value: string, setter: any, current: string[]) => {
     setter(
       current.includes(value)
         ? current.filter((v) => v !== value)
@@ -31,20 +35,38 @@ export default function FiltersPanel() {
     );
   };
 
+  const toggleMulti = (value: string, field: keyof typeof state) => {
+    const current = state[field] as string[];
+    const newValue = current.includes(value)
+      ? current.filter((v) => v !== value)
+      : [...current, value];
+    dispatch({ type: `SET_${field.toUpperCase()}` as any, payload: newValue });
+  };
+
   return (
     // <div className="p-4 flex sm:flex-col gap-0 flex-wrap">
     <div className="p-4 flex flex-col gap-0">
       {/* Genre - labelOnly, multi-select */}
       <FilterSection title="Genre">
-        {genres.map((g) => (
+        {/* {genres.map((g) => (
           <FilterOption
             key={g}
             label={g}
             type="labelOnly"
             selected={selectedGenres.includes(g)}
-            onClick={() => toggleMulti(g, setSelectedGenres, selectedGenres)}
+            onClick={() => toggleMultiSetter(g, setSelectedGenres, selectedGenres)}
           />
-        ))}
+        ))} */}
+        {renderSelectOptions({
+          options: genres,
+          type: "labelOnly",
+          // selected: selectedGenres,
+          // setter: setSelectedGenres,
+          // onSelect: (val?: string) => toggleMultiSetter(val!, setSelectedGenres, selectedGenres),
+          selected: state.genres,
+          onSelect: (val?: string) => toggleMulti(val!, "genres"),
+          multi: true,
+        })}
       </FilterSection>
 
       {/* Star - labelOnly, single-select */}
@@ -65,12 +87,15 @@ export default function FiltersPanel() {
             key={count}
             type="labelOnly"
             iconStars={count}
-            selected={selectedStar === String(count)}
-            onClick={() =>
-              setSelectedStar(
-                selectedStar === String(count) ? null : String(count)
-              )
-            }
+            // selected={selectedStar === String(count)}
+            selected={state.star === String(count)}
+            onClick={() => {
+              // setSelectedStar(selectedStar === String(count) ? null : String(count););
+              dispatch({
+                type: `SET_STAR}` as any,
+                payload: state.star === String(count) ? null : String(count),
+              });
+            }}
             label={""}
           />
         ))}
@@ -78,43 +103,73 @@ export default function FiltersPanel() {
 
       {/* Offers - checkbox */}
       <FilterSection title="Offers & Savings">
-        {offers.map((o) => (
+        {/* {offers.map((o) => (
           <FilterOption
             key={o}
             label={o}
             type="checkbox"
             selected={selectedOffers.includes(o)}
-            onClick={() => toggleMulti(o, setSelectedOffers, selectedOffers)}
+            onClick={() => toggleMultiSetter(o, setSelectedOffers, selectedOffers)}
           />
-        ))}
+        ))} */}
+        {renderSelectOptions({
+          options: offers,
+          type: "checkbox",
+          // selected: selectedOffers,
+          // setter: setSelectedOffers,
+          // onSelect: (val?: string) => toggleMultiSetter(val!, setSelectedOffers, selectedOffers),
+          selected: state.offers,
+          onSelect: (val?: string) => toggleMulti(val!, "offers"),
+          multi: true,
+        })}
       </FilterSection>
 
       {/* Format - checkbox */}
       <FilterSection title="Format">
-        {formats.map((f) => (
+        {/* {formats.map((f) => (
           <FilterOption
             key={f}
             label={f}
             type="checkbox"
             selected={selectedFormats.includes(f)}
-            onClick={() => toggleMulti(f, setSelectedFormats, selectedFormats)}
+            onClick={() => toggleMultiSetter(f, setSelectedFormats, selectedFormats)}
           />
-        ))}
+        ))} */}
+        {renderSelectOptions({
+          options: formats,
+          type: "checkbox",
+          // selected: selectedFormats,
+          // setter: setSelectedFormats,
+          // onSelect: (val?: string) => toggleMultiSetter(val!, setSelectedFormats, selectedFormats),
+          selected: state.formats,
+          onSelect: (val?: string) => toggleMulti(val!, "formats"),
+          multi: true,
+        })}
       </FilterSection>
 
       {/* Language - checkbox */}
       <FilterSection title="Language">
-        {languages.map((l) => (
+        {/* {languages.map((l) => (
           <FilterOption
             key={l}
             label={l}
             type="checkbox"
             selected={selectedLanguages.includes(l)}
             onClick={() =>
-              toggleMulti(l, setSelectedLanguages, selectedLanguages)
+              toggleMultiSetter(l, setSelectedLanguages, selectedLanguages)
             }
           />
-        ))}
+        ))} */}
+        {renderSelectOptions({
+          options: languages,
+          type: "checkbox",
+          // selected: selectedLanguages,
+          // setter: setSelectedLanguages,
+          // onSelect: (val?: string) => toggleMultiSetter(val!, setSelectedLanguages, selectedLanguages),
+          selected: state.languages,
+          onSelect: (val?: string) => toggleMulti(val!, "languages"),
+          multi: true,
+        })}
       </FilterSection>
     </div>
   );

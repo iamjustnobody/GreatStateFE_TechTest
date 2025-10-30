@@ -1,21 +1,35 @@
 import FilterOption from "../sharedUI/FilterOption";
 
-function renderSelectOptions(
-  options: string[],
-  type: "checkbox" | "radio" | "labelOnly",
-  selected: string[] | string | null,
-  setter: any,
-  multi = false
-) {
+export function renderSelectOptions({
+  options,
+  type,
+  selected,
+  setter,
+  multi = false,
+  onSelect,
+}: {
+  options: string[];
+  type: "checkbox" | "radio" | "labelOnly";
+  selected: string[] | string | null;
+  setter?: any;
+  onSelect?: (value?: string) => void;
+  multi?: boolean;
+}) {
   const handleClick = (value: string) => {
+    if (onSelect) {
+      onSelect(value);
+      return;
+    }
     if (multi) {
-      setter((prev: string[]) =>
-        prev.includes(value)
-          ? prev.filter((v) => v !== value)
-          : [...prev, value]
-      );
+      setter &&
+        setter((prev: string[]) =>
+          prev.includes(value)
+            ? prev.filter((v) => v !== value)
+            : [...prev, value]
+        );
     } else {
-      setter((prev: string | null) => (prev === value ? null : value));
+      setter &&
+        setter((prev: string | null) => (prev === value ? null : value));
     }
   };
 
